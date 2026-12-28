@@ -62,6 +62,16 @@ final class TrailerRailModelTests: XCTestCase {
         XCTAssertEqual(entries.map(\.id), ["remote:youtube:k1"])
     }
 
+    func testLeadVideoIsTheFirstPlayableOneInServerOrder() {
+        XCTAssertEqual(
+            TrailerRail.leadVideo([video("v1", site: "vimeo"), video("k1", kind: "teaser"), video("k2")])?.siteKey,
+            "k1",
+            "the server ranks by language, so a later trailer must not overtake"
+        )
+        XCTAssertNil(TrailerRail.leadVideo([video("v1", site: "vimeo")]))
+        XCTAssertNil(TrailerRail.leadVideo(nil))
+    }
+
     func testSiteMatchIsCaseInsensitive() {
         let entries = TrailerRail.entries(
             videos: [video("k1", site: "YouTube")],

@@ -241,6 +241,10 @@ struct RequestMediaDetail: Codable {
     let libraryContentId: String?
     /// Mutable so a follow toggle can patch the viewer's state in place.
     var request: RequestState
+    /// Trailers and teasers, best match for the profile's metadata language
+    /// first; nil from a server that does not send them. `var` with a default
+    /// so the provisional details keep their memberwise initializer.
+    var videos: [ItemVideo]? = nil
 }
 
 // MARK: - Request records

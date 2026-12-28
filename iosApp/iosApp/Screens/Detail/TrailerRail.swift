@@ -78,6 +78,13 @@ enum TrailerRail {
         (videos ?? []).filter { $0.site.lowercased() == supportedSite }
     }
 
+    /// The video a single Trailer button opens. The server orders a
+    /// requestable title's videos best match first, so it is the first one
+    /// that can be played.
+    static func leadVideo(_ videos: [ItemVideo]?) -> ItemVideo? {
+        supportedVideos(videos).first
+    }
+
     /// Merge an item's remote videos and local extras into one ordered rail.
     ///
     /// Local extras come first: they play in Silo, while remote videos hand

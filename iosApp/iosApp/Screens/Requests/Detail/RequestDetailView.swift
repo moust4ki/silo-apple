@@ -21,6 +21,10 @@ struct RequestDetailView: View {
     private let onClose: (() -> Void)?
     #if os(tvOS)
     @FocusState private var primaryFocused: Bool
+    @Environment(\.scenePhase) private var scenePhase
+    /// Whether the YouTube app can take a trailer, probed when the page
+    /// appears and on every return to it, as on a library title's page.
+    @State private var allowRemoteTrailers = false
     #endif
     #if os(iOS)
     @State private var scrollState = PhoneDetailScrollState()
@@ -291,12 +295,26 @@ struct RequestDetailView: View {
             .ignoresSafeArea()
             .defaultFocus($primaryFocused, true, priority: .userInitiated)
         }
+        .onAppear { allowRemoteTrailers = TVTrailerLaunch.canDisplayRemoteCards() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                allowRemoteTrailers = TVTrailerLaunch.canDisplayRemoteCards()
+            }
+        }
     }
 
     private var tvActions: some View {
         HStack(spacing: 18) {
             primaryActionButton
                 .focused($primaryFocused)
+
+            // Next to the primary action, so the buttons that come and go
+            // with the request's state never move it.
+            if allowRemoteTrailers, let trailer = TrailerRail.leadVideo(viewModel.detail?.videos) {
+                TVSecondaryPillButton(icon: "play.rectangle", title: ExtraKindLabels.label(for: trailer.kind)) {
+                    TVTrailerLaunch.open(siteKey: trailer.siteKey) { _ in }
+                }
+            }
 
             // Stays enabled while a toggle runs: a disabled button leaves
             // the focus graph and would drop focus. Only its label flips.

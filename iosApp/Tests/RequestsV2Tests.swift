@@ -137,6 +137,20 @@ final class RequestsV2Tests: XCTestCase {
         XCTAssertEqual(stub.requestedPaths, ["/api/v2/requests/detail/series/1399"])
     }
 
+    func testDetailReadsVideosAndToleratesAServerWithoutThem() async throws {
+        let (api, _) = try await client()
+        stub.reply(200, Self.detail)
+        let older = try await api.requestMediaDetail(mediaType: .movie, tmdbId: 949)
+        XCTAssertNil(older.videos)
+
+        let videos = #""videos":[{"kind":"trailer","site":"youtube","site_key":"abc","name":"Bande-annonce VF","language":"fr","is_official":true}],"request""#
+        stub.reply(200, Self.detail.replacingOccurrences(of: #""request""#, with: videos))
+        let detail = try await api.requestMediaDetail(mediaType: .movie, tmdbId: 949)
+        XCTAssertEqual(detail.videos, [
+            ItemVideo(kind: "trailer", site: "youtube", siteKey: "abc", name: "Bande-annonce VF", language: "fr", isOfficial: true),
+        ])
+    }
+
     func testRequestStateDecodesWhenPresentAbsentOrUnknown() async throws {
         let (api, _) = try await client()
         func record(_ id: String, state: String?) -> String {
